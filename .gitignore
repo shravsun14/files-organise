@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+.venv/
+venv/
+virtual_state.json
+rollback.json
+structure_guide.json
+*.corrupt.json
+ai_file_organizer_action_plan.md
+root_action_plan.md
