@@ -579,7 +579,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!folder || folder === origSub || folder.toLowerCase() === "general") {
         folder = origSub;
       } else {
-        // Prevent duplicate nesting like "11 Plus Music/11 Plus Music"
+        // Prevent duplicate nesting like "Project Notes/Project Notes"
         if (!folder.endsWith(origSub) && !folder.startsWith(origSub)) {
           folder = origSub ? `${folder}/${origSub}` : folder;
         }

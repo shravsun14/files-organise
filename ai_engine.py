@@ -50,7 +50,7 @@ class LocalAIEngine:
         Generic, domain-agnostic matcher between an item's original relative directory
         and the available macro categories / sub-folders.
         Uses token containment and Jaccard overlap to find obvious matches.
-        Example: 'Music Grade 1' directly matches 'Grade 1'.
+        Example: 'Project Notes' directly matches 'Project Notes'.
         """
         if not parent_rel or not isinstance(structure_guide, dict):
             return None
@@ -83,7 +83,7 @@ class LocalAIEngine:
                 return cand
 
             # 2. Subset match: all words of the category appear in original folder
-            # e.g. {'music', 'grade', '1'}.issubset({'music', 'grade', '1', 'theory'})
+            # e.g. {'project', 'notes'}.issubset({'project', 'notes', 'draft'})
             if cand_tokens.issubset(parent_tokens):
                 score = 0.85 + (len(cand_tokens) * 0.03)
                 if score > best_score:
@@ -113,9 +113,9 @@ class LocalAIEngine:
     def align_series_filename(suggested_name: str, approved_names: List[str]) -> str:
         """
         Enforces naming pattern consistency across series/related files.
-        If an approved file like 'Keyboard Lesson Part 1.mp4' exists,
-        and the AI outputs 'Part 2 keyboard lesson.mp4',
-        this aligns the word order to 'Keyboard Lesson Part 2.mp4'.
+        If an approved file like 'Project Notes Part 1.txt' exists,
+        and the AI outputs 'Part 2 project notes.txt',
+        this aligns the word order to 'Project Notes Part 2.txt'.
         """
         if not approved_names or not suggested_name:
             return suggested_name
@@ -232,20 +232,20 @@ class LocalAIEngine:
         if 0 < len(file_lines) < 60:
             focus_note = (
                 "\nThis is a FOCUSED subfolder scan. Suggest domain-specific categories "
-                "meaningful to these specific files — NOT generic ones like 'Personal' or 'Taxes'.\n"
+                "meaningful to these files — avoid broad categories such as 'Miscellaneous'.\n"
             )
 
         prompt = (
             "You are an expert file organizer. Suggest 3 to 8 Title Case folder categories for these files.\n"
             f"{scan_context}{focus_note}"
             f"Files:\n{tree_summary}\n\n"
-            'Respond ONLY with a JSON array of strings, e.g. ["Sheet Music", "Practice Tests", "Recordings"]'
+            'Respond ONLY with a JSON array of strings, e.g. ["Documents", "Projects", "Reference"]'
         )
 
         response_text = await self._query_llm(prompt=prompt, force_text_model=True)
         return self._parse_json_list(
             response_text,
-            fallback=["Music", "Documents", "Projects", "Archives", "Miscellaneous"]
+            fallback=["Documents", "Projects", "Archives", "Miscellaneous"]
         )
 
     async def suggest_subfolders(
@@ -267,7 +267,7 @@ class LocalAIEngine:
             f"Suggest 3 to 6 logical Title Case sub-folders for the category '{top_category}'.\n"
             f"{existing_note}"
             f"Sample files:\n{samples_text}\n\n"
-            'Respond ONLY with a JSON array of strings, e.g. ["Grade 1", "Grade 2", "Exercises"]'
+            'Respond ONLY with a JSON array of strings, e.g. ["Drafts", "References", "Final"]'
         )
 
         response_text = await self._query_llm(prompt=prompt, force_text_model=True)
@@ -318,11 +318,11 @@ class LocalAIEngine:
             "You are a local AI File Organizer. Output ONLY a valid JSON object — no markdown, no explanation.\n"
             "Required keys: 'suggested_name', 'suggested_folder', 'reasoning'.\n"
             "RULES:\n"
-            "1. 'suggested_name': Use Title Case with spaces (e.g. 'Music Aptitude Test.pdf'). Keep the original file extension exactly.\n"
+            "1. 'suggested_name': Use Title Case with spaces (e.g. 'Project Summary.pdf'). Keep the original file extension exactly.\n"
             "   CONSISTENCY RULE: If previously approved files in the virtual state follow a specific naming pattern (e.g., '[Name] [Topic] [Item] Part X' or '[Year] [Subject]'), you MUST follow the EXACT same word order and structure. Do NOT invert or shuffle words (e.g., do NOT switch between '[Subject] Part 1' and 'Part 2 [Subject]').\n"
             "2. Derive the name from the ACTUAL CONTENT / topic of the file.\n"
             "3. 'suggested_folder': Choose the most fitting folder from the available categories.\n"
-            "   FOLDER ROUTING RULE: If the original folder corresponds to one of the categories (e.g., original folder contains 'Grade 1' and category 'Keyboard Grade 1' exists), NEVER dump the file into 'Miscellaneous' or generic categories. Always pick the matching specific category.\n"
+            "   FOLDER ROUTING RULE: If the original folder corresponds to one of the categories (e.g., when an original folder name matches an available category), NEVER dump the file into 'Miscellaneous' or generic categories. Always pick the matching specific category.\n"
             "   DO NOT invent or append 'General' subfolders.\n"
             "4. 'reasoning': Keep to one brief sentence."
         )

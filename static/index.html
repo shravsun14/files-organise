@@ -43,7 +43,7 @@
   <div class="setup-bar">
     <div class="path-input-group">
       <span class="input-label">Source Folder:</span>
-      <input type="text" id="input-source-path" placeholder="/Volumes/SMB_Share/MessyFolder or /Users/username/Downloads">
+      <input type="text" id="input-source-path" placeholder="/path/to/source-folder">
     </div>
     <div class="path-input-group" style="max-width: 380px;">
       <span class="input-label">Target Root:</span>
@@ -117,7 +117,7 @@
           <div class="preview-callout" style="margin-top:0.75rem;">
             <div>
               <div style="font-weight: 600; font-size: 0.9rem; color: #f8fafc;">Apple Quick Look</div>
-              <div style="font-size: 0.8rem; color: var(--text-muted);">Opens native macOS preview on the host machine (2023 MBP)</div>
+              <div style="font-size: 0.8rem; color: var(--text-muted);">Opens a native macOS preview on the computer running the app.</div>
             </div>
             <button id="btn-quicklook" class="btn btn-secondary">
               👁️ Quick Look (qlmanage)
@@ -164,7 +164,7 @@
               <span>Proposed Name:</span>
               <span class="form-help">Title Case with spaces preferred</span>
             </label>
-            <input type="text" id="editor-name-input" placeholder="e.g. Music Aptitude Test.pdf">
+            <input type="text" id="editor-name-input" placeholder="e.g. example-document.pdf">
           </div>
 
           <!-- Suggested Destination Folder -->
@@ -220,7 +220,7 @@
       </div>
       <div class="modal-body">
         <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
-          Your files represent your entire life; your personal context is the ultimate source of truth.
+          You know your files best; review each suggestion before applying it.
           Review the AI's suggestions, add or edit top-level categories, and configure sub-folders below.
         </p>
 
@@ -228,7 +228,7 @@
           <button id="btn-ai-suggest-macro" class="btn btn-primary">
             ✨ Ask AI for Top Categories
           </button>
-          <input type="text" id="input-new-category" placeholder="Add custom category (e.g. Work, Taxes, Personal)..." style="flex: 1;">
+          <input type="text" id="input-new-category" placeholder="Add a category (e.g. Projects, Documents, Archives)..." style="flex: 1;">
           <button id="btn-add-category" class="btn btn-secondary">
             + Add
           </button>
